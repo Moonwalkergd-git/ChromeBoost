@@ -1,23 +1,8 @@
 {
-  "id": "./",
-  "name": "ChromeBoost — Chromebook Gaming Companion",
+  "name": "ChromeBoost",
   "short_name": "ChromeBoost",
-  "description": "A lightweight Chromebook gaming companion with practical diagnostics and game profiles.",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6fa",
-  "theme_color": "#f4f6fa",
-  "categories": [
-    "utilities",
-    "games"
-  ],
-  "icons": [
-    {
-      "src": "./icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "background_color": "#10141b",
+  "theme_color": "#10141b"
 }
