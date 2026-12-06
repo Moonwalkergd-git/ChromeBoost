@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChromeBoost Offline</title>
+<style>
+:root {
+  --bg:#101114;
+  --panel:#191b20;
+  --panel2:#22252c;
+  --text:#f3f4f6;
+  --muted:#9298a5;
+  --accent:#8b9cff;
+  --border:#30333c;
+}
+body.light {
+  --bg:#f3f4f7;
+  --panel:#fff;
+  --panel2:#e9ebf1;
+  --text:#171923;
+  --muted:#656b78;
+  --border:#d9dce5;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+  transition:background .2s,color .2s;
+}
+body.low-motion * {transition:none!important}
+header {
+  height:68px;
+  padding:0 25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:var(--panel);
+}
+.brand {font-size:19px;font-weight:750;letter-spacing:-.5px}
+.brand span {color:var(--accent)}
+.offline {
+  font-size:11px;
+  padding:6px 10px;
+  border-radius:20px;
+  background:var(--panel2);
+  color:var(--muted);
+}
+.layout {display:flex;min-height:calc(100vh - 68px)}
+nav {
+  width:205px;
+  padding:20px 12px;
+  border-right:1px solid var(--border);
+  background:var(--panel);
+}
+nav button {
+  width:100%;
+  text-align:left;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:12px;
+  border-radius:9px;
+  margin-bottom:5px;
+  cursor:pointer;
+  font-size:14px;
+}
+nav button.active,nav button:hover {
+  background:var(--panel2);
+  color:var(--text);
+}
+main {padding:30px;width:100%;max-width:1100px;margin:auto}
+h1 {font-size:27px;margin:0 0 8px}
+.subtitle {color:var(--muted);font-size:14px;margin-bottom:25px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px;
+}
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:19px;
+}
+.card h3 {margin:0 0 8px;font-size:15px}
+.card p {color:var(--muted);font-size:13px;line-height:1.5}
+.metric {font-size:25px;font-weight:700;margin-top:12px}
+button.action {
+  border:0;
+  background:var(--accent);
+  color:#11131b;
+  padding:10px 15px;
+  border-radius:8px;
+  font-weight:650;
+  cursor:pointer;
+}
+button.secondary {
+  background:var(--panel2);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+button:disabled {opacity:.5;cursor:not-allowed}
+select,input {
+  width:100%;
+  padding:11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--panel2);
+  color:var(--text);
+  margin:8px 0 14px;
+}
+label {font-size:13px;color:var(--muted)}
+.page {display:none}
+.page.active {display:block}
+.profile {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+.profile button {flex-shrink:0}
+.status {color:var(--muted);font-size:12px}
+.bar {
+  height:7px;
+  background:var(--panel2);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.bar div {height:100%;background:var(--accent);width:0%}
+.note {
+  padding:13px;
+  background:var(--panel2);
+  border-radius:9px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+  margin-top:16px;
+}
+footer {margin-top:35px;color:var(--muted);font-size:11px}
+@media(max-width:650px) {
+ .layout {display:block}
+ nav {width:100%;display:flex;overflow-x:auto;padding:8px}
+ nav button {white-space:nowrap;width:auto}
+ main {padding:20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Chrome<span>Boost</span></div>
+  <div class="offline">● OFFLINE MODE</div>
+</header>
+
+<div class="layout">
+<nav>
+  <button class="active" onclick="showPage('home',this)">⌂ Dashboard</button>
+  <button onclick="showPage('games',this)">▣ Game profiles</button>
+  <button onclick="showPage('diagnostics',this)">⌁ Diagnostics</button>
+  <button onclick="showPage('settings',this)">⚙ Settings</button>
+</nav>
+
+<main>
+<section class="page active" id="home">
+  <h1>Welcome to ChromeBoost.</h1>
+  <div class="subtitle">A lightweight gaming companion for ChromeOS.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>System status</h3>
+      <div class="metric" id="onlineStatus">Checking...</div>
+      <p>Browser connectivity status.</p>
+    </div>
+    <div class="card">
+      <h3>Display</h3>
+      <div class="metric" id="displayStatus">--</div>
+      <p>Current screen resolution.</p>
+    </div>
+    <div class="card">
+      <h3>CPU threads</h3>
+      <div class="metric" id="cpuStatus">--</div>
+      <p>Browser-reported logical processors.</p>
+    </div>
+    <div class="card">
+      <h3>Memory hint</h3>
+      <div class="metric" id="memoryStatus">--</div>
+      <p>Approximate device memory, if exposed.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:15px">
+    <h3>Quick check</h3>
+    <p>Run a fresh browser diagnostics check.</p>
+    <button class="action" onclick="runDiagnostics()">Run diagnostics</button>
+  </div>
+
+  <div class="note">
+    ChromeBoost is a browser-based companion. It cannot overclock
+    your Chromebook, change ChromeOS system settings, or guarantee
+    higher FPS. It focuses on useful diagnostics and game setup.
+  </div>
+</section>
+
+<section class="page" id="games">
+  <h1>Game profiles</h1>
+  <div class="subtitle">Choose a game to see its profile and launch options.</div>
+  <div class="grid" id="gameGrid"></div>
+
+  <div class="card" style="margin-top:15px">
+    <h3>Custom browser game</h3>
+    <label>Game name</label>
+    <input id="customName" placeholder="My browser game">
+    <label>Game URL</label>
+    <input id="customURL" placeholder="https://example.com">
+    <button class="action" onclick="addCustomGame()">Save game</button>
+  </div>
+</section>
+
+<section class="page" id="diagnostics">
+  <h1>Diagnostics</h1>
+  <div class="subtitle">Information exposed by your browser.</div>
+  <div class="grid" id="diagnosticGrid"></div>
+  <div class="card" style="margin-top:15px">
+    <h3>WebGL</h3>
+    <p id="webglInfo">Not checked yet.</p>
+    <button class="action" onclick="checkWebGL()">Check WebGL</button>
+  </div>
+  <div class="card" style="margin-top:15px">
+    <h3>Storage estimate</h3>
+    <p id="storageInfo">Not checked yet.</p>
+    <button class="action" onclick="checkStorage()">Check storage</button>
+  </div>
+</section>
+
+<section class="page" id="settings">
+  <h1>Settings</h1>
+  <div class="subtitle">Customize your ChromeBoost experience.</div>
+  <div class="card">
+    <h3>Appearance</h3>
+    <label>Theme</label>
+    <select id="theme" onchange="setTheme(this.value)">
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="system">System default</option>
+    </select>
+    <h3>Performance mode</h3>
+    <label>ChromeBoost interface mode</label>
+    <select id="mode" onchange="setMode(this.value)">
+      <option value="balanced">Balanced</option>
+      <option value="gaming">Gaming</option>
+      <option value="light">Low Resource</option>
+    </select>
+    <div class="note">
+      These modes change ChromeBoost's own interface behavior.
+      They do not change system-wide ChromeOS performance settings.
+    </div>
+  </div>
+  <div class="card" style="margin-top:15px">
+    <h3>Data</h3>
+    <p>Your profiles and settings are stored locally in this browser.</p>
+    <button class="action secondary" onclick="resetData()">Reset ChromeBoost data</button>
+  </div>
+</section>
+
+<footer>ChromeBoost Offline · Standalone Edition · No external libraries</footer>
+</main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const games = [
+ {name:"Geometry Dash",desc:"Rhythm platformer. Browser and installed versions may have different capabilities.",url:""},
+ {name:"Roblox",desc:"Roblox game profile. Launch availability depends on your Chromebook setup.",url:"https://www.roblox.com"},
+ {name:"Minecraft",desc:"Minecraft profile. Native game controls are outside browser access.",url:""},
+ {name:"Browser Games",desc:"Launch games that run directly in Chrome.",url:""},
+ {name:"Other Games",desc:"A general profile for other games.",url:""}
+];
+
+let customGames = JSON.parse(localStorage.getItem("cb-games") || "[]");
+
+function showPage(page,button) {
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+}
+
+function renderGames() {
+ const all=[...games,...customGames];
+ $("gameGrid").innerHTML="";
+ all.forEach((g,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const title=document.createElement("h3");
+  title.textContent=g.name;
+  const desc=document.createElement("p");
+  desc.textContent=g.desc || "Custom browser game.";
+  card.append(title,desc);
+  if(g.url) {
+   const launch=document.createElement("button");
+   launch.className="action";
+   launch.textContent="Launch";
+   launch.onclick=()=>window.open(g.url,"_blank","noopener");
+   card.append(launch);
+  } else {
+   const info=document.createElement("p");
+   info.className="status";
+   info.textContent="No direct browser launch URL.";
+   card.append(info);
+  }
+  if(i>=games.length) {
+   const remove=document.createElement("button");
+   remove.className="action secondary";
+   remove.style.marginLeft="7px";
+   remove.textContent="Remove";
+   remove.onclick=()=>{
+    customGames.splice(i-games.length,1);
+    saveGames();
+   };
+   card.append(remove);
+  }
+  $("gameGrid").append(card);
+ });
+}
+
+function addCustomGame() {
+ const name=$("customName").value.trim();
+ const url=$("customURL").value.trim();
+ if(!name || !url) return alert("Enter a game name and URL.");
+ try {
+  const parsed=new URL(url);
+  if(!["http:","https:"].includes(parsed.protocol)) throw Error();
+  customGames.push({name,desc:"Your saved browser game.",url:parsed.href});
+  saveGames();
+  $("customName").value="";
+  $("customURL").value="";
+ } catch(e) {alert("Enter a valid HTTP or HTTPS URL.");}
+}
+
+function saveGames() {
+ localStorage.setItem("cb-games",JSON.stringify(customGames));
+ renderGames();
+}
+
+function runDiagnostics() {
+ $("onlineStatus").textContent=navigator.onLine?"Online":"Offline";
+ $("displayStatus").textContent=screen.width+" × "+screen.height;
+ $("cpuStatus").textContent=navigator.hardwareConcurrency || "Unavailable";
+ $("memoryStatus").textContent=navigator.deviceMemory
+  ? navigator.deviceMemory+" GB*":"Unavailable";
+}
+
+function checkWebGL() {
+ const canvas=document.createElement("canvas");
+ const gl=canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+ if(!gl) {
+  $("webglInfo").textContent="WebGL is unavailable or blocked.";
+  return;
+ }
+ const version=gl.getParameter(gl.VERSION);
+ const shading=gl.getParameter(gl.SHADING_LANGUAGE_VERSION);
+ let renderer="Not exposed";
+ const ext=gl.getExtension("WEBGL_debug_renderer_info");
+ if(ext) renderer=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+ $("webglInfo").textContent=
+  "Version: "+version+" | Shading: "+shading+" | Renderer: "+renderer;
+ const lose=gl.getExtension("WEBGL_lose_context");
+ if(lose) lose.loseContext();
+}
+
+async function checkStorage() {
+ if(!navigator.storage || !navigator.storage.estimate) {
+  $("storageInfo").textContent="Storage estimate unavailable.";
+  return;
+ }
+ const data=await navigator.storage.estimate();
+ const used=(data.usage/1048576).toFixed(1);
+ const quota=(data.quota/1048576).toFixed(1);
+ $("storageInfo").textContent=used+" MB used of approximately "+quota+" MB available.";
+}
+
+function setTheme(theme) {
+ localStorage.setItem("cb-theme",theme);
+ const light=theme==="light" ||
+  (theme==="system" && matchMedia("(prefers-color-scheme: light)").matches);
+ document.body.classList.toggle("light",light);
+}
+
+function setMode(mode) {
+ localStorage.setItem("cb-mode",mode);
+ document.body.classList.toggle("low-motion",mode==="light");
+}
+
+function resetData() {
+ if(!confirm("Reset all ChromeBoost settings and saved custom games?")) return;
+ ["cb-theme","cb-mode","cb-games"].forEach(k=>localStorage.removeItem(k));
+ location.reload();
+}
+
+function init() {
+ renderGames();
+ $("theme").value=localStorage.getItem("cb-theme") || "dark";
+ $("mode").value=localStorage.getItem("cb-mode") || "balanced";
+ setTheme($("theme").value);
+ setMode($("mode").value);
+ runDiagnostics();
+ checkWebGL();
+ checkStorage();
+}
+
+init();
+</script>
+</body>
+</html>

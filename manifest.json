@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "ChromeBoost Companion (Starter)",
+  "version": "0.1.0",
+  "description": "Optional browser tab helper for ChromeBoost.",
+  "permissions": [
+    "storage"
+  ],
+  "action": {
+    "default_title": "ChromeBoost Companion"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

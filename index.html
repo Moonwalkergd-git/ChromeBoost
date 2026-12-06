@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta name="description" content="A lightweight Chromebook gaming companion.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <title>ChromeBoost</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="ChromeBoost home">
+        <span class="brand-mark">C</span><span>ChromeBoost</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <button class="nav-link active" data-page="home"><span>⌂</span> Overview</button>
+        <button class="nav-link" data-page="games"><span>▣</span> Game profiles</button>
+        <button class="nav-link" data-page="diagnostics"><span>◉</span> Diagnostics</button>
+        <button class="nav-link" data-page="optimize"><span>⚙</span> Optimizations</button>
+        <button class="nav-link" data-page="settings"><span>☷</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span><span id="connection-label">Checking app status…</span>
+        <small>Chromebook-first · Local-first</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">YOUR GAMING COMPANION</p><h1 id="page-title">Overview</h1></div>
+        <button id="theme-toggle" class="icon-button" title="Toggle theme" aria-label="Toggle theme">◐</button>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div>
+            <p class="eyebrow light">CHROMEBOOST</p>
+            <h2>Make room<br>for your game.</h2>
+            <p class="hero-copy">A practical toolkit for checking your Chromebook and getting ready to play.</p>
+            <button class="button button-light" data-go="optimize">Prepare to play <span>→</span></button>
+          </div>
+          <div class="hero-symbol" aria-hidden="true">C</div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Device snapshot</h2></div><button class="text-button" data-go="diagnostics">Run diagnostics →</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Browser</span><strong id="browser-value">Checking…</strong><small id="browser-detail">Browser information</small></article>
+          <article class="stat-card"><span class="stat-label">Screen</span><strong id="screen-value">Checking…</strong><small>Current display size</small></article>
+          <article class="stat-card"><span class="stat-label">WebGL</span><strong id="webgl-value">Checking…</strong><small id="webgl-detail">Graphics capability</small></article>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>Your games</h2></div><button class="text-button" data-go="games">All profiles →</button></div>
+        <div id="home-games" class="game-grid"></div>
+        <p class="footnote">ChromeBoost reports only information the browser makes available. It does not promise FPS increases or change protected ChromeOS settings.</p>
+      </section>
+
+      <section class="page" id="page-games">
+        <div class="page-intro"><h2>Game profiles</h2><p>Save launch links and preferences for the games you play.</p></div>
+        <div id="games-list" class="game-grid"></div>
+        <div class="panel add-panel">
+          <div><h3>Add a custom browser game</h3><p>Save a name and website address. ChromeBoost won't install or launch native games.</p></div>
+          <form id="add-game-form" class="add-form">
+            <label>Game name<input id="game-name" required maxlength="40" placeholder="My browser game"></label>
+            <label>Game URL<input id="game-url" required type="url" placeholder="https://example.com"></label>
+            <button class="button" type="submit">Add profile</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="page" id="page-diagnostics">
+        <div class="page-intro"><h2>Device diagnostics</h2><p>Live browser-accessible checks. Some device details are intentionally unavailable to websites.</p></div>
+        <div class="panel diagnostic-panel">
+          <div class="panel-head"><div><h3>Quick system check</h3><p id="diagnostic-time">Not run yet</p></div><button class="button" id="run-diagnostics">Run checks</button></div>
+          <div id="diagnostic-results" class="diagnostic-list">
+            <div class="empty-state">Run a check to see available device and browser information.</div>
+          </div>
+        </div>
+        <div class="notice"><strong>About these readings</strong><p>Browser APIs do not expose every hardware detail. Memory and CPU estimates may be missing, rounded, or restricted. WebGL support does not measure game FPS.</p></div>
+      </section>
+
+      <section class="page" id="page-optimize">
+        <div class="page-intro"><h2>Prepare to play</h2><p>Small, reversible actions that can reduce browser clutter. You choose what happens.</p></div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Browser housekeeping</h3><p>Review before applying anything.</p></div><span class="pill">User-controlled</span></div>
+          <div class="action-row"><div><strong>Review open tabs</strong><p>See how many tabs are open. The optional extension can provide a tab list.</p></div><button class="button secondary" id="tab-check">Check tabs</button></div>
+          <div id="tab-result" class="inline-result">No tabs inspected yet.</div>
+          <div class="action-row"><div><strong>Use a lightweight interface</strong><p>Turn off decorative motion and keep diagnostics manual.</p></div><label class="switch"><input type="checkbox" id="low-resource"><span></span></label></div>
+          <div class="action-row"><div><strong>Open selected game profile</strong><p>Open a saved browser game link in a new tab.</p></div><select id="launch-game" aria-label="Select game"></select><button class="button" id="launch-selected">Open game</button></div>
+        </div>
+        <div class="notice"><strong>No fake optimizer switches</strong><p>ChromeBoost cannot safely terminate ChromeOS processes, overclock hardware, change GPU drivers, or force system-level performance settings from a webpage.</p></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro"><h2>Settings</h2><p>Keep ChromeBoost comfortable and lightweight.</p></div>
+        <div class="panel settings-panel">
+          <div class="setting-row"><div><strong>Appearance</strong><p>Choose a theme for the app.</p></div><select id="theme-select"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
+          <div class="setting-row"><div><strong>Reduce motion</strong><p>Disable decorative transitions.</p></div><label class="switch"><input type="checkbox" id="motion-toggle"><span></span></label></div>
+          <div class="setting-row"><div><strong>Saved data</strong><p>Profiles and preferences are stored on this device.</p></div><button class="button danger-outline" id="clear-data">Clear local data</button></div>
+          <div class="setting-row"><div><strong>Optional extension</strong><p>Browser tab management can be added separately. The PWA works without it.</p></div><span class="pill">Optional</span></div>
+        </div>
+        <p class="footnote">ChromeBoost is an independent project concept and is not affiliated with Google, ChromeOS, or Hone.</p>
+      </section>
+
+      <footer>ChromeBoost <span>·</span> Built for practical Chromebook gaming</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./js/profiles.js"></script>
+  <script src="./js/diagnostics.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
